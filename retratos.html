@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatares del equipo · Villa de agentes</title>
+<meta name="description" content="Cinco personas del equipo de Enlace convertidas en avatares 3D con el estilo de la villa de agentes. Clic en una foto para ver su avatar de cerca.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#E8EDF3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Enlace">
+<meta property="og:locale" content="es_CO">
+<meta property="og:title" content="Avatares del equipo · Enlace">
+<meta property="og:description" content="Cinco personas del equipo de Enlace convertidas en avatares 3D con el estilo de la villa de agentes. Clic en una foto para ver su avatar de cerca.">
+<meta property="og:url" content="https://centrisdata-lab.github.io/villa-agentes-3d/retratos.html?v=1">
+<meta property="og:image" content="https://centrisdata-lab.github.io/villa-agentes-3d/og-retratos.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cinco fotos del equipo y, debajo, cada persona convertida en un avatar 3D de estilo low-poly.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Avatares del equipo · Enlace">
+<meta name="twitter:description" content="Cinco personas del equipo de Enlace convertidas en avatares 3D con el estilo de la villa de agentes. Clic en una foto para ver su avatar de cerca.">
+<meta name="twitter:image" content="https://centrisdata-lab.github.io/villa-agentes-3d/og-retratos.jpg?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#141A26;--sub:#5B6578}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:linear-gradient(#F4F7FA,#DCE3EB);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;overflow:hidden}
+header{position:fixed;top:14px;left:18px;right:18px;display:flex;align-items:center;gap:12px;z-index:2}
+header div:nth-child(2){margin-right:auto}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#3EE6FF,#7C5CFF);color:#fff;display:grid;place-items:center;font-weight:800}
+h1{margin:0;font-size:18px;font-weight:800}
+header p{margin:0;color:var(--sub);font-size:13px}
+header button{font:700 13.5px Manrope,sans-serif;border:0;border-radius:11px;height:40px;padding:0 16px;background:#141A26;color:#fff;cursor:pointer}
+header button[aria-pressed=false]{background:rgba(20,26,38,.1);color:var(--ink)}
+.fotos{position:fixed;top:70px;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0 2vw;z-index:1;pointer-events:none}
+.fotos figure{margin:0 auto;display:grid;justify-items:center;gap:6px;pointer-events:auto;cursor:pointer}
+.fotos figure.activa img{border-color:#3EE6FF}
+.fotos img{width:min(150px,16vw);aspect-ratio:1;object-fit:cover;border-radius:16px;box-shadow:0 8px 22px rgba(20,32,56,.16);border:3px solid #fff}
+.fotos figcaption{font-weight:800;font-size:13px}
+#escena{position:fixed;inset:0;cursor:grab}
+#escena:active{cursor:grabbing}
+.pie{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-size:12.5px;color:var(--sub);background:rgba(255,255,255,.75);padding:7px 14px;border-radius:999px;white-space:nowrap}
+#carga{position:fixed;inset:0;display:grid;place-items:center;background:#EEF2F6;z-index:5;transition:opacity .5s}
+#carga.fuera{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">e</div>
+  <div><h1>Avatares del equipo</h1><p>Cada persona modelada en 3D con el estilo de la villa de agentes</p></div>
+  <button id="bGirar" aria-pressed="true">Girar</button>
+</header>
+<div class="fotos">
+  <figure><img src="previews/retratos/fotos/persona_1.jpg" alt="Foto de la persona 1"><figcaption>Persona 1</figcaption></figure>
+  <figure><img src="previews/retratos/fotos/persona_2.jpg" alt="Foto de la persona 2"><figcaption>Persona 2</figcaption></figure>
+  <figure><img src="previews/retratos/fotos/persona_3.jpg" alt="Foto de la persona 3"><figcaption>Persona 3</figcaption></figure>
+  <figure><img src="previews/retratos/fotos/persona_4.jpg" alt="Foto de la persona 4"><figcaption>Persona 4</figcaption></figure>
+  <figure><img src="previews/retratos/fotos/persona_5.jpg" alt="Foto de la persona 5"><figcaption>Persona 5</figcaption></figure>
+</div>
+<div id="escena" aria-label="Avatares 3D"></div>
+<div class="pie">Clic en una foto para ver de cerca · arrastra para rotar · rueda para acercar</div>
+<div id="carga"><strong>Cargando avatares…</strong></div>
+
+<script src="assets/retratos_glb.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+{
+  const cont = document.getElementById('escena');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  cont.appendChild(renderer.domElement);
+  const escena = new THREE.Scene();
+  escena.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  escena.environmentIntensity = 0.45;
+  escena.add(new THREE.HemisphereLight('#FFFFFF', '#B9C4D2', 0.8));
+  const sol = new THREE.DirectionalLight('#FFF8EE', 2.0);
+  sol.position.set(-3, 6, 5); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+  Object.assign(sol.shadow.camera, { left: -6, right: 6, top: 4, bottom: -2 });
+  escena.add(sol);
+  const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 100);
+
+  // base: un disco bajo cada avatar
+  const SEP = 1.25, N = 5;
+  const matBase = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.6 });
+  const piso = new THREE.Mesh(new THREE.PlaneGeometry(40, 20).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.18 }));
+  piso.receiveShadow = true; escena.add(piso);
+
+  const loader = new GLTFLoader();
+  const avatares = [];
+  const b64 = (s) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+  for (let i = 0; i < N; i++) {
+    const g = await loader.parseAsync(b64(window.RETRATOS_GLB[i]), '');
+    const raiz = g.scene.children[0];
+    raiz.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      const m = o.material;
+      if (m.map) { m.map.magFilter = m.map.minFilter = THREE.NearestFilter; m.map.generateMipmaps = false; m.map.needsUpdate = true; }
+      m.roughness = 0.65; m.metalness = 0;
+    });
+    const p = {};
+    raiz.traverse((o) => { for (const k of ['cuerpo', 'brazo_i', 'brazo_d', 'pierna_i', 'pierna_d']) if (o.name.endsWith(k)) p[k] = o; });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.45, 0.06, 40), matBase);
+    base.position.set((i - (N - 1) / 2) * SEP, 0.03, 0); base.receiveShadow = true; base.castShadow = true;
+    raiz.position.set(base.position.x, 0.06, 0);
+    escena.add(base, raiz);
+    avatares.push({ raiz, p, fase: i * 1.3 });
+  }
+
+  // cámara: los avatares quedan bajo sus fotos
+  const objetivo = new THREE.Vector3(0, 0.95, 0);
+  let distBase = 9.5, az = 0, el = 0.12, dist = 9.5, girar = true, rot = 0;
+  function encuadrar() {
+    const asp = innerWidth / innerHeight;
+    dist = Math.max(6.5, (N * SEP + 0.6) / (2 * Math.tan((30 * Math.PI) / 360)) / asp * 1.02);
+    cam.aspect = asp; cam.updateProjectionMatrix();
+    objetivo.y = 0.95 + Math.min(0.5, 120 / innerHeight);
+    distBase = dist;
+  }
+  const fotos = document.querySelector('.fotos');
+  // clic en una foto: la cámara se acerca a ese avatar; otro clic vuelve a ver a todos
+  let enfoque = -1;
+  document.querySelectorAll('.fotos figure').forEach((f, i) => f.addEventListener('click', () => {
+    enfoque = enfoque === i ? -1 : i;
+    document.querySelectorAll('.fotos figure').forEach((g, j) => g.classList.toggle('activa', j === enfoque));
+    dist = enfoque < 0 ? distBase : 3.1; girar = false; document.getElementById('bGirar').setAttribute('aria-pressed', 'false');
+  }));
+  function camara() {
+    // al acercarse, la cámara sube hacia las caras y las fotos se desvanecen
+    const cerca = Math.max(0, Math.min(1, (distBase - dist) / (distBase - 3)));
+    objetivo.y = 0.95 + Math.min(0.5, 120 / innerHeight) * (1 - cerca) + 0.5 * cerca;
+    fotos.style.opacity = enfoque >= 0 ? '1' : String(Math.max(0, 1 - cerca * 2.2));
+    objetivo.x += ((enfoque >= 0 ? (enfoque - (N - 1) / 2) * SEP : 0) - objetivo.x) * 0.12;
+    if (enfoque >= 0) objetivo.y = 1.3;
+    cam.position.set(objetivo.x + Math.sin(az) * Math.cos(el) * dist, objetivo.y + Math.sin(el) * dist, objetivo.z + Math.cos(az) * Math.cos(el) * dist);
+    cam.lookAt(objetivo);
+  }
+  let arr = null;
+  cont.addEventListener('pointerdown', (e) => { arr = { x: e.clientX, y: e.clientY }; cont.setPointerCapture(e.pointerId); });
+  cont.addEventListener('pointermove', (e) => { if (!arr) return; rot += (e.clientX - arr.x) * 0.01; el = Math.max(-0.05, Math.min(0.7, el + (e.clientY - arr.y) * 0.004)); arr = { x: e.clientX, y: e.clientY }; });
+  cont.addEventListener('pointerup', () => { arr = null; });
+  cont.addEventListener('wheel', (e) => { e.preventDefault(); dist = Math.max(3, Math.min(16, dist * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+  document.getElementById('bGirar').addEventListener('click', (e) => { girar = !girar; e.currentTarget.setAttribute('aria-pressed', String(girar)); });
+  function tamano() { renderer.setSize(innerWidth, innerHeight); encuadrar(); }
+  addEventListener('resize', tamano); tamano();
+
+  const reloj = new THREE.Clock();
+  function cuadro() {
+    const dt = Math.min(reloj.getDelta(), 0.05), t = reloj.elapsedTime;
+    if (girar && !arr) rot += dt * 0.5;
+    else if (!arr) rot += (Math.round(rot / (2 * Math.PI)) * 2 * Math.PI - rot) * (1 - Math.exp(-dt * 3));   // sin giro: vuelve de frente
+    for (const a of avatares) {
+      a.raiz.rotation.y = rot;
+      a.p.cuerpo.position.y = Math.sin(t * 1.4 + a.fase) * 0.008;
+      a.p.brazo_i.rotation.x = Math.sin(t * 1.1 + a.fase) * 0.06;
+      a.p.brazo_d.rotation.x = -Math.sin(t * 1.1 + a.fase) * 0.06;
+    }
+    camara();
+    renderer.render(escena, cam);
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+  document.getElementById('carga').classList.add('fuera');
+}
+</script>
+</body>
+</html>
