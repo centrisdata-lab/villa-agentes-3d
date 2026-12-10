@@ -8,22 +8,22 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0A0D13">
+<meta name="theme-color" content="#E8EDF3">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Enlace">
 <meta property="og:locale" content="es_CO">
 <meta property="og:title" content="Villa de agentes 3D · Enlace">
 <meta property="og:description" content="Oficina 3D donde los agentes de IA de Enlace trabajan en vivo: dos pisos con jardín central, ficha de cada agente, recorrido automático y modo noche.">
 <meta property="og:url" content="https://centrisdata-lab.github.io/villa-agentes-3d/">
-<meta property="og:image" content="https://centrisdata-lab.github.io/villa-agentes-3d/og-image.jpg">
+<meta property="og:image" content="https://centrisdata-lab.github.io/villa-agentes-3d/og-dia.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Edificio isométrico de dos pisos con oficinas, un jardín central con un árbol y agentes trabajando, de noche.">
+<meta property="og:image:alt" content="Edificio isométrico de dos pisos con oficinas, un jardín central con un árbol y agentes trabajando, de día.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Villa de agentes 3D · Enlace">
 <meta name="twitter:description" content="Oficina 3D donde los agentes de IA de Enlace trabajan en vivo: dos pisos con jardín central, ficha de cada agente, recorrido automático y modo noche.">
-<meta name="twitter:image" content="https://centrisdata-lab.github.io/villa-agentes-3d/og-image.jpg">
+<meta name="twitter:image" content="https://centrisdata-lab.github.io/villa-agentes-3d/og-dia.jpg">
 <meta name="claude:search" content="Mockup 3D isométrico y futurista de un edificio de oficinas de agentes de inteligencia artificial: dos pisos apilados con losas iluminadas, fachadas de vidrio, ascensor, salas de colores, personas que trabajan con pantallas holográficas y etiquetas de estado. Tiene vista de edificio, de cada piso, explotada y modo noche con luces de neón. Parecido a un diorama isométrico o a un juego de gestión de oficina.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -134,7 +134,7 @@ body:not(.ver-holo) .piso-tag.holo{display:none!important}
 @media (prefers-reduced-motion:reduce){.alerta,.vivo i{animation:none}.globo{transition:none}}
 </style>
 </head>
-<body class="tags noche">
+<body class="tags">
 <div id="escena" aria-label="Edificio de agentes en 3D"></div>
 <div id="etiquetas"></div>
 
@@ -157,7 +157,7 @@ body:not(.ver-holo) .piso-tag.holo{display:none!important}
   <button class="ico" id="girarI" title="Girar a la izquierda" aria-label="Girar a la izquierda">⟲</button>
   <button class="ico" id="girarD" title="Girar a la derecha" aria-label="Girar a la derecha">⟳</button>
   <button id="bTour" aria-pressed="false" title="Recorrido automático por las salas">Recorrido</button>
-  <button id="bNoche" aria-pressed="true" title="Noche con luz cálida o día">Noche</button>
+  <button id="bNoche" aria-pressed="false" title="Noche con luz cálida o día">Noche</button>
   <button id="bDemo" aria-pressed="true" title="Avisos de ejemplo cada pocos segundos">Demo</button>
   <button id="bRend" aria-pressed="true" title="Cifras de rendimiento">Cifras</button>
 </div>
@@ -1682,7 +1682,7 @@ function contarTriangulos(soloVisibles = false) {
 // =====================================================================================================
 // Día / noche
 // =====================================================================================================
-let noche = false, composer = null, ao = null, bloom = null;
+let noche = false, composer = null, ao = null, bloom = null, arrancando = true;
 function ponerNoche(on) {
   noche = on;
   document.body.classList.toggle('noche', on);
@@ -1709,7 +1709,7 @@ function ponerNoche(on) {
     composer.setSize(innerWidth, innerHeight);
   }
   bloom.enabled = on;
-  try { localStorage.setItem('villa-tema', on ? 'noche' : 'dia'); } catch {}
+  if (!arrancando) try { localStorage.setItem('villa-tema-v2', on ? 'noche' : 'dia'); } catch {}
 }
 
 // =====================================================================================================
@@ -1920,9 +1920,9 @@ function cuadro() {
   }
   requestAnimationFrame(cuadro);
 }
-let nocheGuardada = true;
-try { nocheGuardada = localStorage.getItem('villa-tema') !== 'dia'; } catch {}
-ponerNoche(nocheGuardada);
+let nocheGuardada = false;   // la primera vista es de día
+try { nocheGuardada = localStorage.getItem('villa-tema-v2') === 'noche'; } catch {}
+ponerNoche(nocheGuardada); arrancando = false;
 ponerVista(location.hash.slice(1) || 'piso-1', true);
 vista.viewH = meta.viewH * 2.6; vista.az = meta.az - 70; vista.el = 66; intro = 3.2;
 aplicarCamara();
