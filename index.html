@@ -14,8 +14,8 @@
 <meta property="og:locale" content="es_CO">
 <meta property="og:title" content="Villa de agentes 3D · Enlace">
 <meta property="og:description" content="Oficina 3D donde los agentes de IA de Enlace trabajan en vivo: dos pisos con jardín central, ficha de cada agente, recorrido automático y modo noche.">
-<meta property="og:url" content="https://centrisdata-lab.github.io/villa-agentes-3d/?v=3">
-<meta property="og:image" content="https://centrisdata-lab.github.io/villa-agentes-3d/og-dia.jpg?v=3">
+<meta property="og:url" content="https://centrisdata-lab.github.io/villa-agentes-3d/?v=4">
+<meta property="og:image" content="https://centrisdata-lab.github.io/villa-agentes-3d/og-dia.jpg?v=4">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Villa de agentes 3D · Enlace">
 <meta name="twitter:description" content="Oficina 3D donde los agentes de IA de Enlace trabajan en vivo: dos pisos con jardín central, ficha de cada agente, recorrido automático y modo noche.">
-<meta name="twitter:image" content="https://centrisdata-lab.github.io/villa-agentes-3d/og-dia.jpg?v=3">
+<meta name="twitter:image" content="https://centrisdata-lab.github.io/villa-agentes-3d/og-dia.jpg?v=4">
 <meta name="claude:search" content="Mockup 3D isométrico y futurista de un edificio de oficinas de agentes de inteligencia artificial: dos pisos apilados con losas iluminadas, fachadas de vidrio, ascensor, salas de colores, personas que trabajan con pantallas holográficas y etiquetas de estado. Tiene vista de edificio, de cada piso, explotada y modo noche con luces de neón. Parecido a un diorama isométrico o a un juego de gestión de oficina.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -231,30 +231,43 @@ const DEG = Math.PI / 180, CEL = 0.5, NC = ANCHO / CEL, NR = FONDO / CEL;
 const $ = (id) => document.getElementById(id);
 
 const S = (piso, id, n, x, z, w, d, c, acento, o = {}) => ({ piso, id, n, x, z, w, d, c, acento, puertas: [], asientos: [], ...o });
+// Distribución por barrios (zonificación del ruido al silencio): lo que recibe visitas junto a la entrada,
+// la atención y la operación antes del jardín, y el trabajo de foco (datos y control) al fondo, tras el jardín.
 const SALAS = [
-  // ---------- Piso 1: recepción, operación del día a día, jardín central y sala de juntas ----------
-  S(0, 'recepcion', 'Recepción', 0, 0, 8, 20, '', '#2FA4A9', { suelo: 'piedra', puertas: [['E', 8, 12], ['W', 9, 11]], solido: true }),
-  S(0, 'seguridad', 'Seguridad', 8, 0, 8, 8, '', '#C8553D', { suelo: 'moqueta', puertas: [['S', 11, 13]] }),
-  S(0, 'datos', 'Datos', 16, 0, 8, 8, '', '#2E9E7A', { suelo: 'moqueta', puertas: [['S', 19, 21]] }),
+  // ---------- Piso 1 · frente de casa: recepción y sala de juntas junto a la entrada ----------
+  S(0, 'recepcion', 'Recepción', 0, 0, 8, 12, '', '#2FA4A9', { suelo: 'piedra', puertas: [['E', 8, 12], ['W', 9, 11]], solido: true }),
+  S(0, 'juntas', 'Sala de juntas', 0, 12, 8, 8, '', '#C9A46A', { suelo: 'moqueta', puertas: [['N', 3, 5]], reunion: true, solido: true }),
+  // ---------- Piso 1 · barrio «Atención y operación» ----------
+  S(0, 'mesa_ayuda', 'Mesa de ayuda', 8, 0, 8, 8, '', '#3A8FC4', { suelo: 'moqueta', puertas: [['S', 11, 13]], barrio: 'atencion' }),
+  S(0, 'sac', 'SAC', 16, 0, 8, 8, '', '#4A6FA5', { suelo: 'moqueta', puertas: [['S', 19, 21]], barrio: 'atencion' }),
   S(0, 'pasillo', null, 8, 8, 16, 4, '', null, { suelo: 'piedra', tipo: 'pasillo' }),
-  S(0, 'mesa_ayuda', 'Mesa de ayuda', 8, 12, 8, 8, '', '#D08A2E', { suelo: 'moqueta', puertas: [['N', 11, 13]] }),
-  S(0, 'auditoria', 'Auditoría', 16, 12, 8, 8, '', '#B85C7A', { suelo: 'moqueta', puertas: [['N', 19, 21]] }),
+  S(0, 'operaciones', 'Operaciones PILA', 8, 12, 8, 8, '', '#2F8F9E', { suelo: 'moqueta', puertas: [['N', 11, 13]], barrio: 'atencion' }),
+  S(0, 'colab', 'Punto de equipo', 16, 12, 8, 8, '', '#D08A2E', { suelo: 'piedra', puertas: [['N', 18, 22]], reunion: true, barrio: 'atencion' }),
+  // ---------- Piso 1 · jardín central: la plaza del edificio y el colchón entre lo ruidoso y lo silencioso ----------
   S(0, 'jardin', 'Jardín central', 24, 0, 16, 20, '', '#5E9E4A', { suelo: 'cesped', tipo: 'jardin', puertas: [['W', 8, 12], ['E', 8, 12]], reunion: true }),
-  S(0, 'operaciones', 'Operaciones PILA', 40, 0, 8, 8, '', '#2F8F9E', { suelo: 'moqueta', puertas: [['S', 43, 45]] }),
-  S(0, 'pasillo_b', null, 40, 8, 8, 4, '', null, { suelo: 'piedra', tipo: 'pasillo' }),
-  S(0, 'sac', 'SAC', 40, 12, 8, 8, '', '#4A6FA5', { suelo: 'moqueta', puertas: [['N', 43, 45]] }),
-  S(0, 'juntas', 'Sala de juntas', 48, 0, 8, 20, '', '#C9A46A', { suelo: 'moqueta', puertas: [['W', 8, 12]], reunion: true, solido: true }),
-  // ---------- Piso 2: formación, estrategia, reuniones, café y terraza; el jardín se ve por el vacío central ----------
-  S(1, 'hall2', 'Hall piso 2', 0, 0, 8, 20, '', '#2FA4A9', { suelo: 'piedra', puertas: [['E', 8, 12]], huecos: [[4.45, 0.25, 5.95, 1.85]], solido: true }),
-  S(1, 'formacion', 'Formación', 8, 0, 8, 8, '', '#7B5EA7', { suelo: 'moqueta', puertas: [['S', 11, 13]] }),
-  S(1, 'estrategia', 'Estrategia y Riesgos', 16, 0, 8, 8, '', '#8E5AA8', { suelo: 'moqueta', puertas: [['S', 19, 21]] }),
+  // ---------- Piso 1 · barrio «Datos y control» (zona silenciosa) ----------
+  S(0, 'datos', 'Datos', 40, 0, 8, 8, '', '#2E9E7A', { suelo: 'moqueta', puertas: [['S', 43, 45]], barrio: 'control' }),
+  S(0, 'seguridad', 'Seguridad', 48, 0, 8, 8, '', '#3D7F5C', { suelo: 'moqueta', puertas: [['S', 51, 53]], barrio: 'control' }),
+  S(0, 'pasillo_b', null, 40, 8, 16, 4, '', null, { suelo: 'piedra', tipo: 'pasillo' }),
+  S(0, 'auditoria', 'Auditoría', 40, 12, 8, 8, '', '#6E9A3A', { suelo: 'moqueta', puertas: [['N', 43, 45]], barrio: 'control' }),
+  S(0, 'foco', 'Sala de foco', 48, 12, 8, 8, '', '#5F8F86', { suelo: 'moqueta', puertas: [['N', 51, 53]], reunion: true, barrio: 'control' }),
+  // ---------- Piso 2 · barrio «Estrategia y aprendizaje»; el jardín se ve por el vacío central ----------
+  S(1, 'hall2', 'Hall piso 2', 0, 0, 8, 12, '', '#6C63B5', { suelo: 'piedra', puertas: [['E', 8, 12]], huecos: [[4.45, 0.25, 5.95, 1.85]], solido: true }),
+  S(1, 'formacion', 'Formación', 0, 12, 8, 8, '', '#7B5EA7', { suelo: 'moqueta', puertas: [['N', 3, 5]], barrio: 'estrategia' }),
+  S(1, 'reuniones', 'Sala de reuniones', 8, 0, 16, 8, '', '#5E6FB5', { suelo: 'moqueta', puertas: [['S', 11, 13], ['S', 19, 21]], reunion: true, barrio: 'estrategia' }),
   S(1, 'pasillo2', null, 8, 8, 40, 4, '', null, { suelo: 'piedra', tipo: 'pasillo' }),
-  S(1, 'reuniones', 'Sala de reuniones', 8, 12, 16, 8, '', '#5E6FB5', { suelo: 'moqueta', puertas: [['N', 11, 13], ['N', 19, 21]], reunion: true }),
+  S(1, 'cafe', 'Café mirador', 8, 12, 16, 8, '', '#C8653A', { suelo: 'madera', puertas: [['N', 11, 13], ['N', 19, 21]], reunion: true }),
   S(1, 'vacio_n', null, 24, 0, 16, 8, '', null, { tipo: 'vacio' }),
   S(1, 'vacio_s', null, 24, 12, 16, 8, '', null, { tipo: 'vacio' }),
   S(1, 'nueva', 'Nueva oficina', 40, 0, 8, 8, '', '#D99A2B', { suelo: 'obra', puertas: [['S', 43, 45]], obra: true }),
-  S(1, 'cafe', 'Café', 40, 12, 8, 8, '', '#C8653A', { suelo: 'madera', puertas: [['N', 43, 45]], reunion: true }),
+  S(1, 'estrategia', 'Estrategia y Riesgos', 40, 12, 8, 8, '', '#8E5AA8', { suelo: 'moqueta', puertas: [['N', 43, 45]], barrio: 'estrategia' }),
   S(1, 'terraza', 'Terraza', 48, 0, 8, 20, '', '#6E9E4A', { suelo: 'madera', puertas: [['W', 8, 12]], tipo: 'terraza', reunion: true }),
+];
+// Barrios: franja de color en el pasillo (la «calle principal») y rótulo en el piso a la entrada de cada uno
+const BARRIOS = [
+  { id: 'atencion', piso: 0, n: 'Atención y operación', x0: 8, x1: 24, c: '#2F8FB0' },
+  { id: 'control', piso: 0, n: 'Datos y control', x0: 40, x1: 56, c: '#2E9E7A' },
+  { id: 'estrategia', piso: 1, n: 'Estrategia y aprendizaje', x0: 8, x1: 48, c: '#7B5EA7' },
 ];
 const SALA = Object.fromEntries(SALAS.map((s) => [s.id, s]));
 const mezclar = (a, b, t) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString();
@@ -492,6 +505,14 @@ function segmentosMuro(piso) {
       }
     }
   }
+  // un pasillo que llega a la fachada termina en un ventanal (mirador)
+  for (const s of SALAS) {
+    if (s.piso !== piso || s.tipo !== 'pasillo') continue;
+    for (const [lado, linea] of [['E', s.x + s.w], ['W', s.x]]) {
+      if (linea !== 0 && linea !== ANCHO) continue;
+      for (let i = s.z; i < s.z + s.d; i++) { const key = `v|${linea}|${i}`; if (!segs.has(key)) segs.set(key, { or: 'v', linea, i, tipo: 'cristal', lado, puerta: false, a: s.id, b: '' }); }
+    }
+  }
   return [...segs.values()];
 }
 function cajaColor(x0, z0, x1, z1, y0, y1, color, uvMundo = false) {
@@ -666,36 +687,69 @@ function mesitaCafe(s, lx, lz) {
   p('mesa_redonda', lx, lz); p('lampara_redonda', lx, lz, 0, { y: 1.95 });
   for (const [dx, r] of [[-0.78, 90], [0.78, -90]]) { p('silla_reunion', lx + dx, lz, r, { tinte: s.acento }); asiento(s, s.x + lx + dx, s.z + lz, r); }
 }
+// Cocineta: mueble contra la pared y barra con banquetas al frente (rot = orientación de la cocina, como pared())
+function cocineta(s, lx, lz, rot) {
+  const p = en(s);
+  p('cocina', lx, lz, rot);
+  const b = rotar(0, 2.72, rot); p('barra_cocina', lx + b.x, lz + b.z, rot); p('lampara_colgante', lx + b.x, lz + b.z, rot + 180, { y: 2.1 });
+  for (const xi of [-0.85, 0.29]) { const q = rotar(xi, 3.44, rot); asiento(s, s.x + lx + q.x, s.z + lz + q.z, rot + 180, 0.05, 0); }
+}
+// Barra alta suelta con banquetas (las banquetas quedan del lado +z local)
+function barraSola(s, lx, lz, rot) {
+  const p = en(s);
+  p('barra_cocina', lx, lz, rot); p('lampara_colgante', lx, lz, rot + 180, { y: 2.1 });
+  for (const xi of [-0.85, 0.29]) { const q = rotar(xi, 0.72, rot); asiento(s, s.x + lx + q.x, s.z + lz + q.z, rot + 180, 0.05, 0); }
+}
 const ASCENSOR = { x: 5.2, z: 1.05 };
-const EXT_LUCES = [], OBST = [{ piso: 0, x0: 26.4, z0: 1.4, x1: 37.6, z1: 4.6 }, { piso: 1, x0: 17.2, z0: 15.6, x1: 17.7, z1: 17.6 }, { piso: 0, x0: 50.6, z0: 1.0, x1: 53.4, z1: 1.6 }, { piso: 9, x0: 0, z0: 0, x1: 0, z1: 0 }];
+const EXT_LUCES = [], OBST = [{ piso: 0, x0: 26.4, z0: 1.4, x1: 37.6, z1: 4.6 }, { piso: 1, x0: 17.2, z0: 2.9, x1: 17.7, z1: 5.1 }, { piso: 0, x0: 0.2, z0: 14.3, x1: 0.9, z1: 17.1 }, { piso: 9, x0: 0, z0: 0, x1: 0, z1: 0 }];
 const TORRE = 33;
 const PUESTOS = {};
 function amueblar() {
   let k = 0;
-  for (const id of ['seguridad', 'datos', 'operaciones', 'formacion', 'estrategia']) PUESTOS[id] = oficinaArriba(SALA[id], k++);
-  for (const id of ['mesa_ayuda', 'auditoria', 'sac']) PUESTOS[id] = oficinaAbajo(SALA[id], k++);
+  for (const id of ['mesa_ayuda', 'sac', 'datos', 'seguridad']) PUESTOS[id] = oficinaArriba(SALA[id], k++);
+  for (const id of ['operaciones', 'auditoria', 'formacion', 'estrategia']) PUESTOS[id] = oficinaAbajo(SALA[id], k++);
   obra(SALA.nueva);
   let p;
   p = en(SALA.datos); p('rack_servidor', 0.52, 2.15, 90); p('rack_servidor', 0.52, 2.8, 90);
-  p = en(SALA.sac); p('pizarra', 7.4, 6.2, -90);
-  p = en(SALA.formacion); p('pizarra', 7.4, 2.6, -90);
+  p = en(SALA.sac); p('pizarra', 7.4, 2.6, -90);
   p = en(SALA.seguridad); p('archivador', 2.65, 0.37); p('dispensador_agua', 7.5, 2.4);
-  p = en(SALA.mesa_ayuda); p('impresora', 0.4, 6.4, 90);
-  p = en(SALA.operaciones); p('pizarra', 7.4, 2.6, -90);
-  // Recepción (con escalera y ascensor al piso 2)
+  p = en(SALA.mesa_ayuda); p('impresora', 0.4, 5.4, 90);
+  for (const id of ['operaciones', 'formacion']) { p = en(SALA[id]); p('pizarra', 7.4, 5.0, -90); }
+  // ---------- Recepción (8 × 12): ascensor al fondo, mostrador mirando al eje de entrada, sala de espera a un lado ----------
   const r = SALA.recepcion; p = en(r);
-  p('mostrador_recepcion', 3.75, 5.0, 0);   // centrado en la recepción, mirando a la sala de espera
-  PUESTOS.recepcion = { puestos: [{ x: r.x + 3.75, z: r.z + 4.38, rot: 0, y: -0.22, atras: 0.04 }], descansos: [], zonas: {} };
-  p('silla_oficina', 3.75, 4.38, 0, { tinte: r.acento });
-  p('biblioteca', 1.6, 0.25); p('biblioteca', 2.85, 0.25); p('planta_grande', 0.55, 0.55);
-  p('planta_grande', 0.5, 8.35); p('planta_grande', 0.5, 11.65, 50);
-  p('alfombra', 2.1, 15.5, 90, { tinte: r.acento }); p('sofa', 1.1, 15.5, 90); p('mesa_redonda', 2.15, 15.5);
-  p('sillon', 3.15, 14.5, -90, { tinte: '#14B8D4' }); p('sillon', 3.15, 16.5, -90, { tinte: '#14B8D4' });
-  asiento(r, 1.25, 15.0, 90, -0.28, 0.05); asiento(r, 1.25, 16.0, 90, -0.28, 0.05);
-  p('dispensador_agua', 0.3, 19.5); p('impresora', 7.55, 19.45, -90); p('planta_grande', 7.4, 13.0); p('lampara_pie', 0.45, 13.0);
-  p = en(SALA.pasillo); p('planta_grande', 4, 0.45, 20); p('planta_grande', 12, 3.55, 70);
-  p = en(SALA.pasillo_b); p('planta_grande', 4, 0.45, 40);
-  // Jardín central: árbol grande, lámina de agua, bancas, pérgola y plantas
+  p('mostrador_recepcion', 3.2, 5.4, 0);
+  PUESTOS.recepcion = { puestos: [{ x: r.x + 3.2, z: r.z + 4.78, rot: 0, y: -0.22, atras: 0.04 }], descansos: [], zonas: {} };
+  p('silla_oficina', 3.2, 4.78, 0, { tinte: r.acento });
+  p('biblioteca', 1.6, 0.25); p('biblioteca', 2.85, 0.25); p('planta_grande', 0.55, 0.55); p('planta_grande', 7.4, 0.55, 40);
+  p('alfombra', 6.4, 4.6, 90, { tinte: r.acento }); p('sofa', 7.45, 4.6, -90); p('mesa_redonda', 6.45, 4.6);
+  p('sillon', 6.45, 6.05, 180, { tinte: '#14B8D4' }); p('sillon', 6.45, 3.15, 0, { tinte: '#14B8D4' });
+  asiento(r, r.x + 7.3, r.z + 5.1, -90, -0.28, 0.05);
+  p('dispensador_agua', 0.3, 7.6, 90); p('lampara_pie', 0.45, 6.6); p('planta_grande', 0.5, 11.45, 50); p('planta_grande', 7.45, 7.45, 10);
+  // ---------- Sala de juntas junto al lobby: el visitante no cruza la oficina ----------
+  const ju = SALA.juntas; p = en(ju);
+  mesaConSillas(ju, 4.4, 3.7, 0, 6);
+  p('planta_grande', 0.6, 0.6); p('planta_grande', 7.4, 0.6, 30); p('planta_grande', 0.6, 7.4, 60); p('planta_grande', 7.4, 7.4);
+  p('archivador', 7.63, 3.7, -90); p('lampara_pie', 7.5, 6.4);
+  // ---------- Pasillos ----------
+  // plantas del pasillo entre puertas, nunca frente a una
+  p = en(SALA.pasillo); p('planta_grande', 7.6, 0.45, 20); p('planta_grande', 7.6, 3.55, 70);
+  const pb = SALA.pasillo_b; p = en(pb);
+  p('planta_grande', 7.6, 0.45, 40); p('planta_grande', 7.6, 3.55, 80); p('planta_grande', 15.45, 0.5, 10); p('planta_grande', 15.45, 3.5, 70);
+  p('banca', 14.9, 2.0, 90); for (const d of [-0.45, 0.45]) { const q = rotar(d, 0, 90); asiento(pb, pb.x + 14.9 + q.x, pb.z + 2.0 + q.z, 90, -0.29, 0.05); }
+  // ---------- Punto de equipo del barrio de atención: cocineta, mesitas e impresora ----------
+  const co = SALA.colab; p = en(co);
+  cocineta(co, 4.4, 7.62, 180);
+  mesitaCafe(co, 1.5, 2.4); mesitaCafe(co, 6.4, 2.4);
+  p('impresora', 0.4, 6.6, 90); p('planta_grande', 7.4, 7.4); p('planta_grande', 0.55, 7.45, 30);
+  // ---------- Sala de foco del barrio de datos y control: cabinas, biblioteca y lectura ----------
+  const fo = SALA.foco; p = en(fo);
+  p('pod_llamadas', 7.15, 1.0, -90, { tinte: mezclar(fo.acento, '#FFFFFF', 0.45) }); p('pod_llamadas', 7.15, 2.35, -90, { tinte: mezclar(fo.acento, '#FFFFFF', 0.6) });
+  p('biblioteca', 0.25, 2.4, 90); p('biblioteca', 0.25, 3.65, 90); p('biblioteca', 0.25, 4.9, 90);
+  p('alfombra', 2.6, 5.6, 0, { tinte: fo.acento }); p('mesa_redonda', 2.6, 5.6);
+  p('sillon', 1.6, 5.6, 90, { tinte: '#3B3F47' }); p('sillon', 3.6, 5.6, -90, { tinte: '#3B3F47' });
+  asiento(fo, fo.x + 1.75, fo.z + 5.6, 90, -0.28, 0.05); asiento(fo, fo.x + 3.45, fo.z + 5.6, -90, -0.28, 0.05);
+  p('lampara_pie', 0.45, 7.4); p('planta_grande', 7.45, 7.45, 20); p('planta_grande', 0.55, 0.6); p('planta_grande', 5.6, 7.45, 70);
+  // ---------- Jardín central: árbol grande, lámina de agua, bancas, pérgola y plantas ----------
   const ja = SALA.jardin; p = en(ja);
   // el árbol va bajo el vacío sur: su copa sube por el hueco sin tocar el puente del piso 2
   p('jardinera', 8, 16.2, 0, { esc: 1.6 }); p('arbol', 8, 16.2, 0, { y: 0.72, esc: 2.4 });
@@ -708,39 +762,33 @@ function amueblar() {
   for (const [x, z] of [[0.6, 0.6], [15.4, 0.6], [0.6, 19.4], [15.4, 19.4], [5.0, 0.6], [11.0, 0.6]]) p('planta_grande', x, z, x * 13);
   p('divisor_plantas', 0.6, 15.0, 90); p('divisor_plantas', 15.4, 5.6, 90);
   p('jardinera_larga', 8.0, 19.55); p('jardinera_larga', 10.5, 19.55);
-  // Sala de juntas con cocina
-  const ju = SALA.juntas; p = en(ju);
-  mesaConSillas(ju, 4.0, 5.6, 90, 8);
-  p('planta_grande', 0.6, 0.6); p('planta_grande', 7.4, 11.2);
-  p('cocina', 7.62, 15.6, -90); p('barra_cocina', 4.9, 15.6, -90); p('lampara_colgante', 4.9, 15.6, 90, { y: 2.1 });
-  for (const xi of [-0.85, 0.29]) asiento(ju, ju.x + 4.18, ju.z + 15.6 + xi, 90, 0.05, 0);
-  p('alfombra', 1.4, 16.0, 90, { tinte: ju.acento }); p('sofa', 0.5, 16.0, 90);
-  asiento(ju, ju.x + 0.65, ju.z + 15.5, 90, -0.28, 0.05);
-  p('planta_grande', 7.4, 19.4); p('lampara_pie', 0.45, 18.6);
-  // ---------- Piso 2 ----------
+  // ---------- Piso 2 · hall (8 × 12) con sala de espera ----------
   const h2 = SALA.hall2; p = en(h2);
-  p('alfombra', 2.1, 14, 90, { tinte: h2.acento }); p('sofa', 1.1, 14, 90); p('mesa_redonda', 2.15, 14);
-  p('sillon', 3.15, 13, -90, { tinte: '#B07A4A' }); p('sillon', 3.15, 15, -90, { tinte: '#B07A4A' });
-  asiento(h2, 1.25, 13.5, 90, -0.28, 0.05);
-  p('planta_grande', 0.55, 0.55); p('biblioteca', 2.0, 0.25); p('planta_grande', 0.5, 19.4); p('planta_grande', 7.4, 19.4, 70);
+  p('alfombra', 2.1, 6.4, 90, { tinte: h2.acento }); p('sofa', 1.1, 6.4, 90); p('mesa_redonda', 2.15, 6.4);
+  p('sillon', 3.15, 5.4, -90, { tinte: '#B07A4A' }); p('sillon', 3.15, 7.4, -90, { tinte: '#B07A4A' });
+  asiento(h2, h2.x + 1.25, h2.z + 5.9, 90, -0.28, 0.05);
+  p('planta_grande', 0.55, 0.55); p('biblioteca', 2.0, 0.25); p('planta_grande', 7.4, 0.55, 40); p('planta_grande', 0.5, 11.45); p('lampara_pie', 0.45, 8.6);
+  // ---------- Sala de reuniones (16 × 8) con pantalla de presentación ----------
   const re = SALA.reuniones; p = en(re);
-  mesaConSillas(re, 6.0, 4.6, 0, 8);
-  p('planta_grande', 0.55, 7.35); p('planta_grande', 15.4, 7.35); p('planta_grande', 0.55, 0.6);
-  p('alfombra', 13.6, 4.6, 90, { tinte: re.acento }); p('sofa', 15.4, 4.6, -90); p('mesa_redonda', 13.7, 4.6);
-  p('sillon', 12.4, 3.6, 90, { tinte: '#3B3F47' }); p('sillon', 12.4, 5.6, 90, { tinte: '#3B3F47' });
-  asiento(re, re.x + 15.25, re.z + 4.2, -90, -0.28, 0.05);
+  mesaConSillas(re, 6.0, 4.0, 0, 8);
+  p('planta_grande', 0.55, 0.6); p('planta_grande', 15.4, 0.6); p('planta_grande', 0.55, 7.4);
+  p('alfombra', 13.6, 4.0, 90, { tinte: re.acento }); p('sofa', 15.4, 4.0, -90); p('mesa_redonda', 13.7, 4.0);
+  p('sillon', 12.4, 3.0, 90, { tinte: '#3B3F47' }); p('sillon', 12.4, 5.0, 90, { tinte: '#3B3F47' });
+  asiento(re, re.x + 15.25, re.z + 3.6, -90, -0.28, 0.05);
+  // ---------- Café mirador (16 × 8): cocineta, mesitas y barra asomada al vacío del jardín ----------
   const ca = SALA.cafe; p = en(ca);
-  p('cocina', 7.62, 4.4, -90); p('barra_cocina', 4.9, 4.4, -90); p('lampara_colgante', 4.9, 4.4, 90, { y: 2.1 });
-  for (const xi of [-0.85, 0.29]) asiento(ca, ca.x + 4.18, ca.z + 4.4 + xi, 90, 0.05, 0);
-  mesitaCafe(ca, 2.0, 2.4); mesitaCafe(ca, 2.0, 6.0);
-  p('planta_grande', 7.4, 7.4); p('planta_grande', 0.55, 7.4);
+  cocineta(ca, 0.38, 4.0, 90);
+  mesitaCafe(ca, 6.6, 2.6); mesitaCafe(ca, 6.6, 5.8); mesitaCafe(ca, 10.2, 2.6); mesitaCafe(ca, 10.2, 5.8);
+  barraSola(ca, 15.0, 2.6, -90); barraSola(ca, 15.0, 5.6, -90);
+  p('planta_grande', 0.55, 7.4); p('planta_grande', 15.45, 7.45, 30); p('planta_grande', 8.4, 7.45, 60);
+  // ---------- Terraza ----------
   const te = SALA.terraza; p = en(te);
   p('pergola', 4.2, 15.6); mesitaCafe(te, 4.2, 15.6);
   p('sombrilla', 4.2, 4.4); mesitaCafe(te, 4.2, 4.4);
   p('brasero', 4.4, 10.0); p('sofa', 7.2, 10.0, -90, { tinte: '#B9A58C' }); asiento(te, te.x + 7.05, te.z + 9.6, -90, -0.28, 0.05);
   p('sillon', 2.9, 10.8, 120, { tinte: '#3B3F47' });
   for (const [x, z] of [[0.9, 0.9], [7.1, 0.9], [7.1, 19.1], [0.9, 19.1], [7.2, 6.8], [7.2, 13.2]]) p('arbol_maceta', x, z, x * 29);
-  p = en(SALA.pasillo2); p('planta_grande', 4, 0.45, 15); p('planta_grande', 12, 3.55, 75); p('planta_grande', 36, 0.45, 35);
+  p = en(SALA.pasillo2); p('planta_grande', 7.6, 0.45, 15); p('planta_grande', 7.6, 3.55, 75); p('planta_grande', 38.4, 0.45, 35);
 }
 const PLANOS = new Set(['alfombra', 'lampara_colgante', 'lampara_redonda']);
 function instanciar(P) {
@@ -850,7 +898,7 @@ function camino(piso, x0, z0, x1, z1) {
 // =====================================================================================================
 // Personas (3 modelos base; las 8 variantes salen de cambiar la casilla de color en la paleta)
 // =====================================================================================================
-const PAL = ["blanco","blanco_sombra","roble","roble_osc","grafito","gris","pantalla","hoja","hoja_osc","terracota","maceta","vidrio","coral","lila","menta","arena","piel_1","piel_2","pelo_osc","azul_marino","rojo","amarillo","naranja","negro","libro_azul","libro_rojo","libro_amarillo","libro_verde","arte_azul","arte_rosa","metal","agua","pelo_castano","pelo_rubio","celeste","verde_camisa","jean","blanco_puro","lavanda_osc","salvia","mostaza","rosa_osc","piel_3","pantalla_osc","verde_led","beige","neon_cian","neon_violeta","neon_rosa","neon_verde","neon_ambar","vidrio_osc","azul_vivo","coral_vivo","amarillo_vivo","verde_vivo","violeta_vivo","blanco_frio","luz_calida"];
+const PAL = ["blanco","blanco_sombra","roble","roble_osc","grafito","gris","pantalla","hoja","hoja_osc","terracota","maceta","vidrio","coral","lila","menta","arena","piel_1","piel_2","pelo_osc","azul_marino","rojo","amarillo","naranja","negro","libro_azul","libro_rojo","libro_amarillo","libro_verde","arte_azul","arte_rosa","metal","agua","pelo_castano","pelo_rubio","celeste","verde_camisa","jean","blanco_puro","piel_5","pelo_rapado","mostaza","rosa_osc","piel_3","pantalla_osc","verde_led","beige","neon_cian","neon_violeta","neon_rosa","neon_verde","neon_ambar","vidrio_osc","azul_vivo","coral_vivo","amarillo_vivo","verde_vivo","violeta_vivo","blanco_frio","luz_calida"];
 const VARIANTES = [
   ['azul_marino', 'grafito', 'pelo_osc', 'piel_1', 'corto'], ['coral_vivo', 'jean', 'pelo_castano', 'piel_2', 'largo'],
   ['verde_vivo', 'grafito', 'pelo_osc', 'piel_3', 'corto'], ['amarillo_vivo', 'jean', 'pelo_rubio', 'piel_1', 'moño'],
@@ -1201,10 +1249,10 @@ function tickCharlas(dt) {
 // Más vida: gente que va a la impresora, la cocina o la biblioteca; robot que reparte café
 // =====================================================================================================
 const PUNTOS = [
-  [{ x: 9.3, z: 18.4, rot: -90, t: 'imprimiendo…' }, { x: 6.6, z: 19.45, rot: 90, t: 'imprimiendo…' }, { x: 54.3, z: 15.0, rot: 90, t: 'por un café' },
-   { x: 14.8, z: 2.4, rot: 90, t: 'un vaso de agua' }, { x: 1.1, z: 19.4, rot: -90, t: 'un vaso de agua' }, { x: 29.0, z: 7.4, rot: 0, t: 'mirando el jardín' },
-   { x: 35.5, z: 12.6, rot: 180, t: 'tomando aire' }],
-  [{ x: 46.4, z: 16.4, rot: 90, t: 'por un café' }, { x: 2.0, z: 1.0, rot: 180, t: 'buscando un libro' }, { x: 52.0, z: 10.0, rot: 90, t: 'tomando aire' },
+  [{ x: 17.1, z: 18.6, rot: -90, t: 'imprimiendo…' }, { x: 20.4, z: 18.5, rot: 0, t: 'por un café' }, { x: 1.0, z: 7.6, rot: -90, t: 'un vaso de agua' },
+   { x: 54.8, z: 2.4, rot: 90, t: 'un vaso de agua' }, { x: 49.1, z: 15.6, rot: -90, t: 'buscando un libro' }, { x: 29.0, z: 7.4, rot: 0, t: 'mirando el jardín' },
+   { x: 35.5, z: 12.6, rot: 180, t: 'tomando aire' }, { x: 9.1, z: 5.4, rot: -90, t: 'imprimiendo…' }],
+  [{ x: 9.6, z: 16.4, rot: -90, t: 'por un café' }, { x: 2.0, z: 1.0, rot: 180, t: 'buscando un libro' }, { x: 52.0, z: 10.0, rot: 90, t: 'tomando aire' },
    { x: 30.0, z: 8.6, rot: 180, t: 'mirando el jardín' }, { x: 36.0, z: 11.4, rot: 0, t: 'mirando el jardín' }],
 ];
 const paseantes = [], extras = [], robotsCafe = [];
@@ -1331,7 +1379,7 @@ function exterior() {
   pintar();
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const logo = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.2), new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.6 }));
-  logo.rotation.x = -Math.PI / 2; logo.position.set(5.0, 0.035, 18.0); PISOS[0].grupo.add(logo);
+  logo.rotation.x = -Math.PI / 2; logo.position.set(4.0, 0.035, 9.55); PISOS[0].grupo.add(logo);
   document.fonts?.ready.then(() => { pintar(); tex.needsUpdate = true; });
 }
 function construirFachada() {
@@ -1492,7 +1540,7 @@ function construirTablero() {
   marco.position.y = tablero.position.y = 1.75;
   for (const dx of [-1.2, 1.2]) { const pata = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.9, 0.07), matMontante); pata.position.set(dx, 0.45, -0.02); g.add(pata); }
   const base = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.05, 0.5), matMontante); base.position.y = 0.025; g.add(base);
-  g.position.set(48 + 4.0, 0, 1.3);
+  g.position.set(0.55, 0, 12 + 3.7); g.rotation.y = Math.PI / 2;   // a la cabecera de la mesa de juntas, mirando hacia ella
   PISOS[0].grupo.add(g);
 }
 function dibujarTablero() {
@@ -1533,7 +1581,7 @@ function construirPresentacion() {
   const base = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 1.9), matMontante); base.position.y = 0.02; g.add(base);
   const marco = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.24, 2.14), matBorde); marco.position.y = 1.6; g.add(marco);
   presentacion = planoTex(2.0, 1.12, presCv, 1.3); presentacion.position.set(-0.035, 1.6, 0); presentacion.rotation.y = -Math.PI / 2; g.add(presentacion);
-  g.position.set(8 + 9.4, 0, 12 + 4.6);
+  g.position.set(8 + 9.4, 0, 4.0);
   PISOS[1].grupo.add(g);
 }
 function dibujarPresentacion() {
@@ -1613,6 +1661,25 @@ function construirSenaletica() {
     }
   }
 }
+// Calle principal: franja de color por el centro del pasillo y rótulo del barrio a su entrada (orientación)
+function construirCalles() {
+  for (const b of BARRIOS) {
+    const n = AGENTES.filter((a) => SALA[a.sala].barrio === b.id).length;
+    const cv = lienzoTexto(1024, 160, (x, w, h) => {
+      x.fillStyle = b.c; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, (h - 8) / 2); x.fill();
+      x.fillStyle = '#FFFFFF'; x.font = '800 58px Manrope, system-ui, sans-serif'; x.textBaseline = 'middle';
+      x.fillText(b.n.toUpperCase(), 52, h / 2 + 2);
+      x.font = '700 40px Manrope, system-ui, sans-serif'; x.textAlign = 'right'; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText(`${n} agentes`, w - 52, h / 2 + 2);
+    });
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const rotulo = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.56).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.5, depthWrite: false }));
+    rotulo.position.set(b.x0 + 2.0, 0.038, 10);
+    const x0 = b.x0 + 4.0, x1 = b.x1 - 1.6;
+    const franja = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 0.12).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: b.c, transparent: true, opacity: 0.8, roughness: 0.5, depthWrite: false }));
+    franja.position.set((x0 + x1) / 2, 0.037, 10);
+    PISOS[b.piso].grupo.add(rotulo, franja);
+  }
+}
 
 function construirJardin() {
   const j = SALA.jardin, g = [];
@@ -1639,13 +1706,13 @@ for (const P of PISOS) {
   instanciar(P);
   construirGrilla(P, segs);
 }
-construirAscensor(); construirHolo(); construirFachada(); construirJardin(); construirPlinto(); construirAlfombras(); construirSenaletica(); construirLetreros(); construirTablero(); construirPresentacion();
+construirAscensor(); construirHolo(); construirFachada(); construirJardin(); construirPlinto(); construirAlfombras(); construirSenaletica(); construirCalles(); construirLetreros(); construirTablero(); construirPresentacion();
 for (const P of PISOS) construirLuces(P);
 for (const def of AGENTES) {
   const s = SALA[def.sala], info = PUESTOS[def.sala], i = AGENTES.filter((a) => a.sala === def.sala).indexOf(def);
   AG[def.id] = new Agente(def, s.piso, info.puestos[i], info.descansos[i] || null, info.zonas);
 }
-const GENTE = [['juntas', 4], ['recepcion', 1], ['jardin', 5], ['reuniones', 6], ['cafe', 3], ['terraza', 2], ['hall2', 1]];
+const GENTE = [['juntas', 4], ['recepcion', 1], ['jardin', 5], ['reuniones', 6], ['cafe', 4], ['terraza', 2], ['hall2', 1], ['colab', 3], ['foco', 2]];
 let vv = 3;
 for (const [id, n] of GENTE) {
   const s = SALA[id];
@@ -1665,8 +1732,8 @@ for (const piso of [0, 1]) for (let k = 0; k < 3; k++) {
   const v = new Persona(piso, ((k * 3 + piso * 5) % 8) + 1, q.x, q.z, q.rot);
   llevar(v, k % 2 ? 'portatil' : 'taza'); v.pausa = k * 2; paseantes.push(v);
 }
-const presentador = new Persona(1, 6, 16.8, 15.3, -90); presentador.presentando = true; extras.push(presentador);
-robotsCafe.push(new RobotCafe(0, { x: 54.3, z: 16.6 }), new RobotCafe(1, { x: 46.4, z: 17.4 }));
+const presentador = new Persona(1, 6, 16.8, 2.7, -90); presentador.presentando = true; extras.push(presentador);
+robotsCafe.push(new RobotCafe(0, { x: 23.0, z: 17.6 }), new RobotCafe(1, { x: 10.2, z: 19.3 }));
 robots.push(new Robot(0, ['pasillo']), new Robot(0, ['pasillo', 'recepcion']), new Robot(0, ['jardin']), new Robot(1, ['pasillo2']), new Robot(1, ['hall2']));
 crearEtiquetas();
 function contarTriangulos(soloVisibles = false) {
@@ -1930,7 +1997,7 @@ aplicarCamara();
 requestAnimationFrame(cuadro);
 setTimeout(cifrasDescarga, 1500);
 window.__villaLista = true;
-window.__villa = { AG, PISOS, renderer, ponerVista, ponerNoche, triEscena, contarTriangulos, enfocarSala, SALA, abrirFicha,
+window.__villa = { AG, PISOS, camino, PUNTOS, SALAS, renderer, ponerVista, ponerNoche, triEscena, contarTriangulos, enfocarSala, SALA, abrirFicha,
   saltar: () => { vista.az = meta.az; vista.el = meta.el; vista.viewH = meta.viewH; vista.target.copy(meta.target); intro = 0; } };
 $('carga').classList.add('fuera');
 }
